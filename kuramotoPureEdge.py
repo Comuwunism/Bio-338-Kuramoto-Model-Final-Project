@@ -9,6 +9,10 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from pathlib import Path
 from datetime import datetime
 
+############################################
+############# Initializing Parameters#######
+############################################
+
 # load 219-node connectome and 2D node layout coordinates
 data = np.load("connectome_219.npz") # data acts like a key value pair where we can call information
 N = int(data["n_vertices"]) # n_vertices returns an int
@@ -54,7 +58,7 @@ periph_mask = ~rich_mask # defining the peripheral noise as \mathcal{P} := \math
 dt = 0.002 # time step
 T = 50.0 # time simulation
 steps = int(T / dt) # number of time steps
-K = 50.0 # coupling strength 
+K = 15.0 # coupling strength 
 velocity = 5.0 # signal conduction velocity
 sigma_total = 4.0 
 
@@ -64,11 +68,11 @@ use_delays = False   # set True when using theta_hist[cur - delay_steps, idx_j]
 use_noise = False    # set True when using sigma_vec * sqrt_dt * rng.standard_normal(N)
 seed = 42
 
-# Encode active model features and numerical parameters into a clean directory path
+# Tags so the results can be categorized based off their parameters
 weight_tag = "weighted" if use_weights else "unweighted"
-vel_tag = f"v{velocity:g}" if (use_delays and not np.isinf(velocity)) else "vInf"
-sig_tag = f"sig{sigma_total:g}" if use_noise else "sig0"
-run_tag = f"K{K:g}_{vel_tag}_{sig_tag}_T{T:g}_dt{dt:g}_seed{seed}"
+vel_tag = f"v={velocity:g}" if (use_delays and not np.isinf(velocity)) else "vInf"
+sig_tag = f"sig={sigma_total:g}" if use_noise else "sig0"
+run_tag = f"K={K:g}, {vel_tag}, {sig_tag}, T={T:g}"
 
 # Creates e.g.: results/weighted/K50_vInf_sig0_T50_dt0.002_seed42/
 out_dir = Path("results") / weight_tag / run_tag
@@ -83,6 +87,10 @@ max_delay = int(delay_steps.max())
 # Basically acts as something that gives back the receiving nodes (row i) and the sending nodes (column j)
 # This is used later on for delay purposes so given a node i, we can access the delayed phases of its neighbors j using theta_hist[cur - delay_steps[i, j] (so going back in time by the delay), idx_j[i, j] (grabs the column j for any pair i,j )]
 idx_j = np.broadcast_to(np.arange(N), (N, N))
+
+##################################################
+################# Simulate Phase #################
+##################################################
 
 def simulate_phases(sigma_vec, seed=42):
     rng = np.random.default_rng(seed)
@@ -125,6 +133,15 @@ phi_peri = np.mod(np.angle(Z_peri), 2 * np.pi)
 phase_lag_rich_noise = np.angle(Z_rich[:, 2] * np.conj(Z_rich[:, 1]))
 phase_lag_peri_noise = np.angle(Z_peri[:, 2] * np.conj(Z_peri[:, 1]))
 
+
+#################################################
+################### Plotting ####################
+#################################################
+
+
+####################
+#### GIF ###########
+####################
 # 4. Render side-by-side animated GIF (~240 frames)
 stride = max(1, steps // 240) 
 frame_idx = np.arange(0, steps, stride)
@@ -132,6 +149,7 @@ segments = np.stack([xy[edges[:, 0]], xy[edges[:, 1]]], axis=1) # creates the li
 node_sizes = np.where(rich_mask, 95, 22)  # rich-club hubs drawn larger
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5.5), dpi=100, facecolor="#faf9f6") # two subfigures in one figure
+fig.suptitle(f"Network  ({weight_tag} | {run_tag})", fontsize=13, fontweight="bold", y=0.97)
 scatters = []
 titles = []
 
@@ -162,16 +180,19 @@ def update(i):
     titles[1].set_text(f"Peripheral Noise (t={t_now:.2f}s | R={R_peri[step, 0]:.2f})") # updates the title for the peripheral subfigure
     return scatters + titles
 
-# 1. Save GIF and summary plot inside the parameter folder
+# Save GIF and summary plot inside the parameter folder
 gif_path = out_dir / f"anim_{run_tag}.gif"
 anim = FuncAnimation(fig, update, frames=len(frame_idx), interval=60, blit=False)
 anim.save(gif_path, writer=PillowWriter(fps=15))
 plt.close(fig)
 print(f"Saved {gif_path}")
 
+#############################################
+############## Order Parameter Time Series ##
+#############################################
+
 # Generate Time Series for the global/local order parameters R(t) and relative phase lag Delta Phi(t)
 fig, ax_grid = plt.subplots(2, 2, figsize=(13, 7.5), dpi=150, facecolor="#faf9f6", sharex=True)
-
 series_labels = ["Global", "Rich-Club ($\\mathcal{R}$)", "Peripheral ($\\mathcal{P}$)"]
 colors = ["crimson", "dodgerblue", "limegreen"]
 
@@ -210,12 +231,61 @@ ax_grid[0, 1].legend(loc="lower right", frameon=True)
 ax_grid[1, 1].legend(loc="upper right", frameon=True)
 
 # Saving stuff with parameters in title to prevent mixing stuff up
+fig.suptitle(f"Order Parameters & Phase Lag ({weight_tag} | {run_tag})", fontsize=13, fontweight="bold")
 fig_path = out_dir / f"order_params_{run_tag}.png"
 plt.savefig(fig_path, dpi=200)
 plt.close(fig)
 print(f"Saved {fig_path}")
 
-# 2. Save numerical trajectories (subsampled phases + full-resolution Z and t)
+
+########################################
+########### Poincare Plot ##############
+########################################
+
+
+def save_poincare_plot(x, out_dir, run_tag, label="R", tau=1, transient_frac=0.2, title=None):
+    x = np.asarray(x)[int(len(x) * transient_frac):]
+    x_n, x_next = x[:-tau], x[tau:]
+
+    fig, ax = plt.subplots(figsize=(7, 7), facecolor="#faf9f6")
+    ax.set_facecolor("#faf9f6")
+    ax.plot(
+        x_n,
+        x_next,
+        marker="o",
+        linestyle="-",
+        markersize=1,
+        linewidth=0.8,
+        color="steelblue",
+        markerfacecolor="lightskyblue",
+        markeredgecolor="black",
+        markeredgewidth=0.4,
+        alpha=0.75,
+    )
+    ax.set(
+        xlabel=r"$x_n$",
+        ylabel=rf"$x_{{n+{tau}}}$",
+        title=title or f"Poincaré Plot ({label} | {run_tag})",
+        aspect="equal",
+    )
+    ax.grid(True, alpha=0.25)
+
+    fig.tight_layout()
+    save_path = out_dir / f"poincare_{label}_tau{tau}_{run_tag}.png"
+    plt.savefig(save_path, dpi=200)
+    plt.close(fig)
+    print(f"Saved {save_path}")
+
+# Option A: Poincaré return map of the global order parameter R(t) (subsampled at GIF frames)
+save_poincare_plot(R_rich[frame_idx, 0], out_dir, run_tag, label="R_global_richNoise", tau=1)
+save_poincare_plot(R_peri[frame_idx, 0], out_dir, run_tag, label="R_global_periNoise", tau=1)
+
+# Option B: Poincaré return map of the relative phase lag Delta Phi(t)
+save_poincare_plot(phase_lag_rich_noise[frame_idx], out_dir, run_tag, label="dPhi_richNoise", tau=1)
+save_poincare_plot(phase_lag_peri_noise[frame_idx], out_dir, run_tag, label="dPhi_periNoise", tau=1)
+
+
+# Save numerical trajectories (subsampled phases + full-resolution Z and t)
 npz_path = out_dir / f"sim_data_{run_tag}.npz"
 np.savez_compressed(
     npz_path,

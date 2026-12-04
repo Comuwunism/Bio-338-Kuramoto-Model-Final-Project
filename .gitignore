@@ -30,7 +30,6 @@
 # Simulation Outputs & Large Binary Data
 # ==========================================
 results/
-*.gif
 *.npz
 *.npy
 

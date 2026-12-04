@@ -22,6 +22,9 @@
 \addbibresource{references.bib}
  
 \newcommand{\od}[2]{\frac{d#1}{d#2}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\rich}{\mathcal{R}}
+\newcommand{\peri}{\mathcal{P}}
 
 \setlength{\parindent}{0pt}
 \title{Bio 338 Modeling Biological Dynamics Final Project}
@@ -35,7 +38,25 @@ We expand on Schmidt et al. \cite{schmidt2015kuramoto} using the Kuramoto model 
 \begin{equation}
     \dot \theta_i = \omega_i + \lambda \sum^N_{j=1} W_{ij} \sin (\theta_j - \theta_i)
 \end{equation}
-where $\theta_i$ represents the phase of the $i$-th oscillator, $\omega_i$ is its natural frequency which is drawn from a unimodal distribution, $\lambda$ is the cortical coupling strength per unit edge weight, and $W_{ji}$ is the weighted adjacency matrix representing the connectivity strength between oscillators. Schmidt et al. that a so called collection of richly connected neurons deemed the ``rich club" play a significant role in global synchronization. In this project, we aim to investigate how the system reacts to random noise via a Wiener process both at peripherial nodes and within these ``rich'' neurons.
+where $\theta_i$ represents the phase of the $i$-th oscillator, $\omega_i$ is its natural frequency which is drawn from a unimodal distribution, $\lambda$ is the cortical coupling strength per unit edge weight, and $W_{ji}$ is the weighted adjacency matrix representing the connectivity strength between oscillators. Schmidt et al. that a so called collection of richly connected neurons deemed the ``rich club" play a significant role in global synchronization. In this project, we aim to investigate how the system reacts to random noise via a Wiener process both at peripherial nodes and within these ``rich'' neurons. 
+
+For each node, we define the \emph{degree} of each node, denoted by $k_i$, as the number of connections it has to other nodes:
+\begin{equation}
+    k_i = \sum^N_{j=1} A_{ij} = \mathbb{I}(W_{ij} >0) = \begin{cases} 1 & \text{if } W_{ij} > 0 \\ 0 & \text{otherwise} \end{cases}
+\end{equation}
+The mean degree of the network is given by 
+\begin{equation}
+    \langle k \rangle = \frac{1}{N} \sum^N_{i=1} k_i = \frac{2E}{N} 
+\end{equation}
+where $E$ is the total number of edges in the network. Since each edge contributes to the degree of two nodes, the sum of all degrees is twice the number of edges, i.e., $\sum^N_{i=1} k_i = 2E$. We can then also find the strength of each node $s_i$ as the sum of the weights of its connections:
+\begin{equation}
+    s_i = \sum^N_{j=1} W_{ij}
+\end{equation}
+and therefore the mean strength of the network is given by
+\begin{equation}
+    \langle s \rangle = \frac{1}{N} \sum^N_{i=1} s_i 
+\end{equation}
+We then want to rescale $\langle s \rangle$ to match $\langle k \rangle$. This is so we can have the same total coupling strength at each node so any differences should be attributable purely to how the strength is distributed. We denote the set of all neurons as $\N$, the ``rich club'' as $\rich$, and the peripheral nodes as $\peri$. We define the the set $\rich$ as $\rich := \{i \in \N : \text{top 15\% of nodes by degree} \}$.
 
 The model we intend to use is 
 \begin{equation}
@@ -45,25 +66,12 @@ where $\tau_{ij}$ is a conduction delay that is dependent on the physical distan
 \begin{equation}
     Z(t) = R(t) e^{i\Phi(t)} = \frac{1}{N} \sum^N_{j=1} e^{i\theta_j(t)}
 \end{equation}
-where $R(t)$ represents the global synchronization of the oscillators and $\Phi(t)$ represents the average phase of the system. Both $R(t): \mathbb{R} \to \mathbb{R}$, $\Phi(t):\mathbb{R} \to [0,2\pi)$, and $Z(t): \mathbb{R} \to \mathbb{C}$. 
+where $R(t)$ represents the global synchronization of the oscillators and $\Phi(t)$ represents the average phase of the system. Both $R(t): \mathbb{R} \to [0,1]$, $\Phi(t):\mathbb{R} \to [0,2\pi)$, and $Z(t): \mathbb{R} \to \mathbb{C}$. We can also define local order parameters for the rich club and peripheral nodes. 
+\begin{equation}
+    Z_\text{rich} = \frac{1}{\vert \rich \vert} \sum^{\vert \rich \vert}_{r\in \rich} e^{i\theta_r (t)} \qquad Z_\text{peri} = \frac{1}{\vert \peri \vert} \sum^{\vert \peri \vert}_{p\in \peri} e^{i\theta_p (t)}
+\end{equation}
 
-For each node, we define the \emph{degree} of each node, denoted by $k_i$, as the number of connections it has to other nodes:
-\begin{equation}
-    k_i = \sum^N_{j=1} W_{ij}
-\end{equation}
-The mean degree of the network is given by 
-\begin{equation}
-    \langle k \rangle = \frac{1}{N} \sum^N_{i=1} k_i = \frac{2E}{N} 
-\end{equation}
-where $E$ is the total number of edges in the network. Since each edge contributes to the degree of two nodes, the sum of all degrees is twice the number of edges, i.e., $\sum^N_{i=1} k_i = 2E$. We can then also find the strength of each node $s_i$ as the sum of the weights of its connections:
-\begin{equation}
-    s_i = \sum^N_{j=1} A_{ij} = \mathbb{I}(W_{ij} >0) = \begin{cases} 1 & \text{if } W_{ij} > 0 \\ 0 & \text{otherwise} \end{cases}
-\end{equation}
-and therefore the mean strength of the network is given by
-\begin{equation}
-    \langle s \rangle = \frac{1}{N} \sum^N_{i=1} s_i 
-\end{equation}
-We then want to rescale $\langle s \rangle$ to match $\langle k \rangle$. This is so we can have the same total coupling strength at each node so any differences should be attributable purely to how the strength is distributed.
+
 
 \section{Code}
 
