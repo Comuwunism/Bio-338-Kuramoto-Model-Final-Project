@@ -62,7 +62,7 @@ periph_mask = ~rich_mask # defining the peripheral noise as \mathcal{P} := \math
 dt = 0.002 # time step
 T = 50.0 # time simulation
 steps = int(T / dt) # number of time steps
-K = 45 # coupling strength 
+K = 1000 # coupling strength 
 velocity = 5.0 # signal conduction velocity
 sigma_total = 4.0 
 

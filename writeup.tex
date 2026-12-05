@@ -5,7 +5,7 @@
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage[margin=.75in]{geometry}
-\usepackage{hyperref}
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=blue]{hyperref}
 \usepackage{amsfonts}
 \usepackage{mathrsfs}
 \usepackage[version=4]{mhchem}
@@ -84,23 +84,30 @@ and then obtaining its angle where the bar denotes the complex conjugate.
 As a baseline, we ran the model with no noise ($\sigma$=0), no delays ($\tau = 0)$, and a global coupling constant of 15 for fifty seconds. This leads to the following plots (note that since the delays and noise are both zero, the two plots are the same):
 \begin{figure}[htbp]
     \centering
-    \includegraphics[scale=.5]{{results/weighted/K=15, vInf, sig0, T=50/order_params_K=15, vInf, sig0, T=50}.png}
+    \includegraphics[scale=.3]{{results/weighted/K=15, vInf, sig0, T=50/order_params_K=15, vInf, sig0, T=50}.png}
     \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$.}
     \label{fig:order_params_k15}
 \end{figure}
-We can see that the global order parameter is much closer in value and shape to the peripheral order parameter. This make sense since 85\% of the nodes are peripheral and so global average should tends towards that. What's interesting is to see how the global order parameter varies with the rich order parameter. 
+We can see that the global order parameter is much closer in value and shape to the peripheral order parameter. This make sense since 85\% of the nodes are peripheral and so global average should tends towards that. What's interesting is to see how the global order parameter varies with the rich order parameter. We can see in Figure \ref{fig:loglog_k15} that it seems roughly linear at the start before devolving into chaos.
 \begin{figure}[htbp]
     \centering
-    \includegraphics[scale=.5]{{results/weighted/K=15, vInf, sig0, T=50/loglog_Global R vs Rich Club R_K=15, vInf, sig0, T=50.png}}
+    \includegraphics[scale=.4]{{results/weighted/K=15, vInf, sig0, T=50/loglog_Global R vs Rich Club R_K=15, vInf, sig0, T=50.png}}
     \caption{Log-Log plot of the global order parameter vs the rich club order parameter.}
     \label{fig:loglog_k15}
 \end{figure}
-We can also discern that the system is chaotic with a Poincaré plot.
+We can also discern that the system is chaotic with a Poincaré plot (see Figure \ref{fig:poincare_k15}). For a large global coupling, such as $K=45$, we see that the system exhibits a lot more predictable behavior. We see that as a whole, the system is quite coupled with the global order parameter sitting around 0.9. 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[scale=.5]{{results/weighted/K=15, vInf, sig0, T=50/poincare_R_global_richNoise_tau1_K=15, vInf, sig0, T=50.png}}
+    \includegraphics[scale=.3]{{results/weighted/K=15, vInf, sig0, T=50/poincare_R_global_richNoise_tau1_K=15, vInf, sig0, T=50.png}}
     \caption{Poincaré plot of the global order parameter for the baseline simulation.}
     \label{fig:poincare_k15}     
+\end{figure}
+Some interesting things to note is that $\Phi_\peri$  lags behind $\Phi_\rich$. Intuitively this makes sense because the rich nodes are the ones that are influencing the rest of the system. It isn't until $K$ is very large (like $K=1000$) that the system becomes completely synchronized. Further results can be seen in results folder of the \href{https://github.com/Comuwunism/Bio-338-Kuramoto-Model-Final-Project}{Github}.
+\begin{figure}
+    \centering
+    \includegraphics[scale=.3]{{results/weighted/K=45, vInf, sig0, T=50/order_params_K=45, vInf, sig0, T=50.png}}
+    \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=45$.}
+    \label{fig:order_params_k45}     
 \end{figure}
 
 
