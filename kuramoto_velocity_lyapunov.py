@@ -65,7 +65,7 @@ def load_connectome(path):
 @njit
 def tangent_sweep_point(
     phases, past_tangent, omega_dt, offsets, senders, gains, delays,
-    steps, discard_steps, renorm_steps,
+    steps, discard_steps, renorm_steps, noise_std
 ):
     """Evolve a phase trajectory and the derivative of its Euler update."""
     phase_rows, n = phases.shape
@@ -79,6 +79,9 @@ def tangent_sweep_point(
     next_tangent = np.empty(n)
     log_growth = 0.0
     last_renorm = 0
+
+    #adding constant noise parameter, before time loop begins
+    np.random.seed(SEED+2)
 
     for step in range(steps):
         phase_row = (step + max_delay) % phase_rows
@@ -115,6 +118,8 @@ def tangent_sweep_point(
             next_tangent[i] = delta_i + delta_increment
 
         end_step = step + 1
+        if noise_std > 0.0: 
+            next_phase += noise_std*np.random.standard_normal(n)
         phases[(phase_row + 1) % phase_rows] = next_phase
         tangent[end_step % tangent_rows] = next_tangent
 
@@ -148,7 +153,7 @@ def tangent_sweep_point(
     return log_growth
 
 
-def estimate_exponent(velocity, connectome):
+def estimate_exponent(velocity, connectome, sigma=0.0):
     n, offsets, senders, gains, lengths = connectome
     delays = np.rint(lengths / velocity / DT).astype(np.int64)
     max_delay = int(delays.max(initial=0))
@@ -165,7 +170,7 @@ def estimate_exponent(velocity, connectome):
 
     log_growth = tangent_sweep_point(
         phases, past_tangent, omega_dt, offsets, senders, gains, delays,
-        steps, discard_steps, round(RENORMALIZE_EVERY / DT),
+        steps, discard_steps, round(RENORMALIZE_EVERY / DT), sigma*np.sqrt(DT)
     )
     return log_growth / ((steps - discard_steps) * DT), max_delay * DT
 
@@ -174,6 +179,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--connectome", type=Path, default=Path("connectome_219.npz"))
     parser.add_argument("--out-dir", type=Path, default=Path("velocity_lyapunov"))
+    parser.add_argument("--sigma", type=float, default=0.0)
     args = parser.parse_args()
 
     connectome = load_connectome(args.connectome)
@@ -181,13 +187,13 @@ def main():
     # The 0.5 grid stops at 99.6. Add 100 as the requested upper endpoint.
     velocities = [tenths / 10 for tenths in range(1, 1000, 5)] + [100.0]
     exponents = []
-    csv_path = args.out_dir / "lyapunov_vs_velocity.csv"
+    csv_path = args.out_dir / "lyapunov_vs_velocity_noise.csv"
     with csv_path.open("w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["velocity", "max_delay_s", "lyapunov_exponent_per_s"])
         for index, velocity in enumerate(velocities, start=1):
             print(f"[{index}/{len(velocities)}] v={velocity:g}", end="  ", flush=True)
-            exponent, max_delay = estimate_exponent(velocity, connectome)
+            exponent, max_delay = estimate_exponent(velocity, connectome, args.sigma)
             exponents.append(exponent)
             writer.writerow([velocity, max_delay, exponent])
             file.flush()
@@ -199,10 +205,10 @@ def main():
     ax.set(
         xlabel="Conduction velocity (edge-length units/s)",
         ylabel=r"Largest finite-time Lyapunov estimate (s$^{-1}$)",
-        title=f"Noise-free Kuramoto model, {T_DISCARD:g}–{T_END:g} s",
+        title=f"Kuramoto model, sigma={args.sigma:g}, {T_DISCARD:g}–{T_END:g} s",
     )
     ax.grid(alpha=0.25)
-    plot_path = args.out_dir / "lyapunov_vs_velocity.png"
+    plot_path = args.out_dir / "lyapunov_vs_velocity_noise.png"
     fig.savefig(plot_path, dpi=240)
     plt.close(fig)
     print(f"Saved {csv_path} and {plot_path}")
