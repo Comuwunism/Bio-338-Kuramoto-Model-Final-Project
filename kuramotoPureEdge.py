@@ -59,17 +59,17 @@ periph_mask = ~rich_mask # defining the peripheral noise as \mathcal{P} := \math
 ##########################################
 
 # 3. Run Kuramoto SDE and return full phase trajectory theta(t, N)
-dt = 0.002 # time step
-T = 50.0 # time simulation
+dt = 0.002 # seconds, time step
+T = 50.0 # seconds, time simulation
 steps = int(T / dt) # number of time steps
-K = 1000 # coupling strength 
-velocity = 5.0 # signal conduction velocity
+K = 50 # coupling strength 
+velocity = 5.0 # m/s, signal conduction velocity
 sigma_total = 4.0 
-delay_scaling = 1.0
+delay_scaling = 2.5
 
 # --- Experiment Flags & Metadata ---
 use_weights = True   # set False if testing unweighted edges
-use_delays = False   # set True when using theta_hist[cur - delay_steps, idx_j]
+use_delays = True   # set True when using theta_hist[cur - delay_steps, idx_j]
 use_noise = False    # set True when using sigma_vec * sqrt_dt * rng.standard_normal(N)
 seed = 42
 
@@ -77,7 +77,8 @@ seed = 42
 weight_tag = "weighted" if use_weights else "unweighted"
 vel_tag = f"v={velocity:g}" if (use_delays and not np.isinf(velocity)) else "vInf"
 sig_tag = f"sig={sigma_total:g}" if use_noise else "sig0"
-run_tag = f"K={K:g}, {vel_tag}, {sig_tag}, T={T:g}"
+del_tag = f"delay={delay_scaling:g}" if use_delays else "noDelay"
+run_tag = f"K={K:g}, {vel_tag}, {del_tag}, {sig_tag}, T={T:g}"
 
 # Creates e.g.: results/weighted/K50_vInf_sig0_T50_dt0.002_seed42/
 out_dir = Path("results") / weight_tag / run_tag
@@ -86,7 +87,7 @@ out_dir.mkdir(parents=True, exist_ok=True)
 # 219 x219 delay matrix  which finds the number of time steps (hence np.rint) for a signal of propagation velocity 'velocity' to travel along an edge of length L 
 # So \Delta t_{ij} = L_{ij} / velocity and hence the number of time steps is given by \Delta t_{ij} / dt rounded to the nearest integer
 # In case the velocity is infinite, the delay matrix is set to zero (though this should never be the case since we've set the velocity to a finite value)
-delay_steps = np.zeros((N, N), dtype=int) if np.isinf(velocity) else np.rint(delay_scaling* (L / velocity) / dt).astype(int)
+delay_steps = np.zeros((N, N), dtype=int) if np.isinf(velocity) else np.rint(delay_scaling* (L / (velocity*1000)) / dt).astype(int)
 # acquires the maximum delay in the delay matrix because we need to pad theta_hist by max_delay steps at the beginning
 max_delay = int(delay_steps.max())
 # Basically acts as something that gives back the receiving nodes (row i) and the sending nodes (column j)
@@ -111,8 +112,7 @@ def simulate_phases(sigma_vec, seed=42):
         cur = max_delay + step # current time t
         theta_cur = theta_hist[cur] # current phases of all oscillators at time t
         # theta_cur[None,:] turns it into a row vector and subtracting gives the pairwise phase differences between the current oscillator and its neighbors
-        delayed_j = theta_cur[None, :] # theta_hist[cur - delay_steps, idx_j]
-        # gives the dt term 
+        delayed_j =  theta_hist[cur - delay_steps, idx_j] #theta_cur[None, :] 
         coupling = np.sum(W * np.sin(delayed_j - theta_cur[:, None]), axis=1) / N
         noise = 0 #sigma_vec * sqrt_dt * rng.standard_normal(N)
         # adds in the noise and so this gives the full d \dot \theta_i
@@ -126,7 +126,6 @@ def simulate_phases(sigma_vec, seed=42):
 # we divided by \sqrt M to normalize the noise for each group of oscillators so they have comparable noise levels
 sigma_rich = np.where(rich_mask, sigma_total / np.sqrt(rich_mask.sum()), 0.0) # assigns noise to rich club
 sigma_peri = np.where(periph_mask, sigma_total / np.sqrt(periph_mask.sum()), 0.0) # assigns noise to peripheral
-
 
 # Z_rich contains arrays [step, 0-2] where 0 is the global order parameter, 1 is for the rich club, and 2 is for the peripheral nodes
 phases_rich, t, Z_rich = simulate_phases(sigma_rich, seed=42) # runs rich club noise oscillators
@@ -345,3 +344,4 @@ np.savez_compressed(
     strength=strength,
 )
 print(f"Saved {npz_path}")
+
