@@ -54,11 +54,15 @@ rich_mask = np.zeros(N, dtype=bool) # creating a mask for rich nodes \mathcal{R}
 rich_mask[rich_idx] = True
 periph_mask = ~rich_mask # defining the peripheral noise as \mathcal{P} := \mathcal{N} \setminus \mathcal{R}
 
+##########################################
+#### IMPORTANT PARAMETERS TO CHANGE ######
+##########################################
+
 # 3. Run Kuramoto SDE and return full phase trajectory theta(t, N)
 dt = 0.002 # time step
 T = 50.0 # time simulation
 steps = int(T / dt) # number of time steps
-K = 15.0 # coupling strength 
+K = 45 # coupling strength 
 velocity = 5.0 # signal conduction velocity
 sigma_total = 4.0 
 
@@ -122,6 +126,8 @@ def simulate_phases(sigma_vec, seed=42):
 sigma_rich = np.where(rich_mask, sigma_total / np.sqrt(rich_mask.sum()), 0.0) # assigns noise to rich club
 sigma_peri = np.where(periph_mask, sigma_total / np.sqrt(periph_mask.sum()), 0.0) # assigns noise to peripheral
 
+
+# Z_rich contains arrays [step, 0-2] where 0 is the global order parameter, 1 is for the rich club, and 2 is for the peripheral nodes
 phases_rich, t, Z_rich = simulate_phases(sigma_rich, seed=42) # runs rich club noise oscillators
 phases_peri, _, Z_peri = simulate_phases(sigma_peri, seed=42) # runs peripheral noise oscillators
 R_rich = np.abs(Z_rich)
@@ -283,6 +289,45 @@ save_poincare_plot(R_peri[frame_idx, 0], out_dir, run_tag, label="R_global_periN
 # Option B: Poincaré return map of the relative phase lag Delta Phi(t)
 save_poincare_plot(phase_lag_rich_noise[frame_idx], out_dir, run_tag, label="dPhi_richNoise", tau=1)
 save_poincare_plot(phase_lag_peri_noise[frame_idx], out_dir, run_tag, label="dPhi_periNoise", tau=1)
+
+##########################################
+########## Log Log Plot ##################
+##########################################
+def logLogPlot(x, y, out_dir, run_tag,x_label, y_label, label="R"):
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    mask = (x > 0) & (y > 0)
+    x, y = x[mask], y[mask]
+
+    fig, ax = plt.subplots(facecolor="#faf9f6")
+    ax.set_facecolor("#faf9f6")
+    ax.loglog(
+        x,
+        y,
+        marker="o",
+        linestyle="-",
+        markersize=2.5,
+        linewidth=0.8,
+        color="steelblue",
+        markerfacecolor="lightskyblue",
+        markeredgecolor="black",
+        markeredgewidth=0.4,
+        alpha=0.75,
+    )
+    ax.set(
+        xlabel=x_label,
+        ylabel =y_label,
+        title=f"Log-Log Plot ({label} | {run_tag})",
+    )
+    ax.grid(True, which="both", alpha=0.25)
+
+    fig.tight_layout()
+    save_path = out_dir / f"loglog_{label}_{run_tag}.png"
+    plt.savefig(save_path, dpi=200)
+    plt.close(fig)
+    print(f"Saved {save_path}")
+
+logLogPlot(R_rich[frame_idx, 0], R_rich[frame_idx, 1], out_dir, run_tag, x_label="Global R", y_label="Rich Club R", label="Global R vs Rich Club R")
+
 
 
 # Save numerical trajectories (subsampled phases + full-resolution Z and t)

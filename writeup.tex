@@ -68,14 +68,40 @@ where $\tau_{ij}$ is a conduction delay that is dependent on the physical distan
 \end{equation}
 where $R(t)$ represents the global synchronization of the oscillators and $\Phi(t)$ represents the average phase of the system. Both $R(t): \mathbb{R} \to [0,1]$, $\Phi(t):\mathbb{R} \to [0,2\pi)$, and $Z(t): \mathbb{R} \to \mathbb{C}$. We can also define local order parameters for the rich club and peripheral nodes. 
 \begin{equation}
-    Z_\text{rich} = \frac{1}{\vert \rich \vert} \sum^{\vert \rich \vert}_{r\in \rich} e^{i\theta_r (t)} \qquad Z_\text{peri} = \frac{1}{\vert \peri \vert} \sum^{\vert \peri \vert}_{p\in \peri} e^{i\theta_p (t)}
+    Z_\rich = \frac{1}{\vert \rich \vert} \sum^{\vert \rich \vert}_{r\in \rich} e^{i\theta_r (t)} \qquad Z_\peri = \frac{1}{\vert \peri \vert} \sum^{\vert \peri \vert}_{p\in \peri} e^{i\theta_p (t)}
 \end{equation}
 
+We choose to track phase lag between $\Phi_\text{rich}$ and $\Phi_\text{peri}$ using 
+\begin{equation}
+    \Delta Z = Z_\peri \overline{Z_\rich} 
+\end{equation}
+and then obtaining its angle where the bar denotes the complex conjugate.
 
 
-\section{Code}
 
-
+\section{Results}
+\subsection{Baseline Simulation}
+As a baseline, we ran the model with no noise ($\sigma$=0), no delays ($\tau = 0)$, and a global coupling constant of 15 for fifty seconds. This leads to the following plots (note that since the delays and noise are both zero, the two plots are the same):
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=.5]{{results/weighted/K=15, vInf, sig0, T=50/order_params_K=15, vInf, sig0, T=50}.png}
+    \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$.}
+    \label{fig:order_params_k15}
+\end{figure}
+We can see that the global order parameter is much closer in value and shape to the peripheral order parameter. This make sense since 85\% of the nodes are peripheral and so global average should tends towards that. What's interesting is to see how the global order parameter varies with the rich order parameter. 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=.5]{{results/weighted/K=15, vInf, sig0, T=50/loglog_Global R vs Rich Club R_K=15, vInf, sig0, T=50.png}}
+    \caption{Log-Log plot of the global order parameter vs the rich club order parameter.}
+    \label{fig:loglog_k15}
+\end{figure}
+We can also discern that the system is chaotic with a Poincaré plot.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=.5]{{results/weighted/K=15, vInf, sig0, T=50/poincare_R_global_richNoise_tau1_K=15, vInf, sig0, T=50.png}}
+    \caption{Poincaré plot of the global order parameter for the baseline simulation.}
+    \label{fig:poincare_k15}     
+\end{figure}
 
 
 \printbibliography
