@@ -65,6 +65,7 @@ steps = int(T / dt) # number of time steps
 K = 1000 # coupling strength 
 velocity = 5.0 # signal conduction velocity
 sigma_total = 4.0 
+delay_scaling = 1.0
 
 # --- Experiment Flags & Metadata ---
 use_weights = True   # set False if testing unweighted edges
@@ -85,7 +86,7 @@ out_dir.mkdir(parents=True, exist_ok=True)
 # 219 x219 delay matrix  which finds the number of time steps (hence np.rint) for a signal of propagation velocity 'velocity' to travel along an edge of length L 
 # So \Delta t_{ij} = L_{ij} / velocity and hence the number of time steps is given by \Delta t_{ij} / dt rounded to the nearest integer
 # In case the velocity is infinite, the delay matrix is set to zero (though this should never be the case since we've set the velocity to a finite value)
-delay_steps = np.zeros((N, N), dtype=int) if np.isinf(velocity) else np.rint((L / velocity) / dt).astype(int)
+delay_steps = np.zeros((N, N), dtype=int) if np.isinf(velocity) else np.rint(delay_scaling* (L / velocity) / dt).astype(int)
 # acquires the maximum delay in the delay matrix because we need to pad theta_hist by max_delay steps at the beginning
 max_delay = int(delay_steps.max())
 # Basically acts as something that gives back the receiving nodes (row i) and the sending nodes (column j)

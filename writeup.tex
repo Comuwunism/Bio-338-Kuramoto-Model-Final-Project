@@ -62,7 +62,13 @@ The model we intend to use is
 \begin{equation}
     d\theta_i (t) = \left[ \omega_i + \frac{K}{N} \sum^N_{j=1} W_{ij} \sin(\theta_j(t-\tau_{ij})-\theta_i(t)) \right] dt + \sigma_i dW_i(t)
 \end{equation}
-where $\tau_{ij}$ is a conduction delay that is dependent on the physical distance between the $i$-th and $j$-th oscillators. The reason we use $\frac{K}{N}$ as opposed to $\lambda$ is purely convention. $K=N\lambda$ where $K$ is effectively the global coupling ``budget'' and $N$ is the total number of connections. We measure global synchrony with 
+where $\tau_{ij}$ is a conduction delay that is dependent on the physical distance between the $i$-th and $j$-th oscillators. The delay is calculated by 
+\begin{equation}
+    \tau_{ij} = \gamma\frac{L_{ij}}{v}
+\end{equation}
+where $L_{ij}$ is length of the edge, $v$ is the conduction velocity, and $\gamma$ is some scaling factor we added to adjust the delays for experimental purposes. The reason we use $\frac{K}{N}$ as opposed to $\lambda$ is purely convention. $K=N\lambda$ where $K$ is effectively the global coupling ``budget'' and $N$ is the total number of connections. We measure global synchrony with
+where $\tau_{ij}$ is a conduction delay that is dependent on the physical distance between the $i$-th and $j$-th oscillators. The delay is calculated by 
+ The reason we use $\frac{K}{N}$ as opposed to $\lambda$ is purely convention. $K=N\lambda$ where $K$ is effectively the global coupling ``budget'' and $N$ is the total number of connections. We measure global synchrony with 
 \begin{equation}
     Z(t) = R(t) e^{i\Phi(t)} = \frac{1}{N} \sum^N_{j=1} e^{i\theta_j(t)}
 \end{equation}
