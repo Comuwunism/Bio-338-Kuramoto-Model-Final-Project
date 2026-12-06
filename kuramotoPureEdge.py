@@ -40,7 +40,7 @@ L = np.zeros((N, N), dtype=float)
 # For each pair of connected nodes, set the corresponding entries in the W and L matrices
 for (u, v), w, length in zip(edges, weights, lengths): 
     W[u, v] = W[v, u] = w # sets connection weights from connectome_219.npz (defaults to 1.0 if unweighted)
-    L[u, v] = L[v, u] = length
+    L[u, v] = L[v, u] = 40 #length
 
 # Rescale W so mean weighted strength equals binary mean degree (~23.46)
 binary_mean_deg = (W > 0).sum(axis=1).mean()
@@ -60,12 +60,12 @@ periph_mask = ~rich_mask # defining the peripheral noise as \mathcal{P} := \math
 
 # 3. Run Kuramoto SDE and return full phase trajectory theta(t, N)
 dt = 0.002 # seconds, time step
-T = 50.0 # seconds, time simulation
+T = 100.0 # seconds, time simulation
 steps = int(T / dt) # number of time steps
 K = 50 # coupling strength 
-velocity = 5.0 # m/s, signal conduction velocity
+velocity = 1 # m/s, signal conduction velocity
 sigma_total = 4.0 
-delay_scaling = 2.5
+delay_scaling = 5
 
 # --- Experiment Flags & Metadata ---
 use_weights = True   # set False if testing unweighted edges
@@ -78,7 +78,7 @@ weight_tag = "weighted" if use_weights else "unweighted"
 vel_tag = f"v={velocity:g}" if (use_delays and not np.isinf(velocity)) else "vInf"
 sig_tag = f"sig={sigma_total:g}" if use_noise else "sig0"
 del_tag = f"delay={delay_scaling:g}" if use_delays else "noDelay"
-run_tag = f"K={K:g}, {vel_tag}, {del_tag}, {sig_tag}, T={T:g}"
+run_tag = f"L=40, K={K:g}, {vel_tag}, {del_tag}, {sig_tag}, T={T:g}"
 
 # Creates e.g.: results/weighted/K50_vInf_sig0_T50_dt0.002_seed42/
 out_dir = Path("results") / weight_tag / run_tag
