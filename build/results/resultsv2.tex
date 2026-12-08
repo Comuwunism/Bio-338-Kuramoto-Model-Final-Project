@@ -1,0 +1,138 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[hmargin=1.0cm, vmargin=1.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage[numbers]{natbib}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{amsfonts}
+\usepackage{mathrsfs}
+\usepackage{bigints}
+\usepackage{caption}
+\usepackage{xpatch}
+\usepackage{xr}
+\usepackage{enumitem}
+\usepackage{subcaption}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[lemma]{Corollary}
+
+\title{Group paper selection}
+\author{Aishani Das-Ghosh}
+\date{November 6, 2026}
+
+\begin{document}
+
+
+\section{Results}
+
+Next, we investigate the effects of the time delay through the lens of the coupling parameter $\lambda = \frac{K}{N}$. With $\lambda$ being the only available parameter to change in the original behavior, it plays a significant role in the transition from local to global synchronization in the Kuramoto coupled oscillator model. The authors note that a transition from $\lambda = 0.02$ to $\lambda = 0.04$ drove home the conclusion that intramodular synchrony was highest among the ``rich club" nodes than the peripheral ones. This régime of $\lambda$ also shifts the behavior of the connectome to local synchronization among pairs of nodes to global synchronization, suggesting that hub nodes facilitate global synchronization. Here, we investigate how combinations of the coupling parameter $\lambda$ and the velocity $v$, which is inversely related to the time-delay, contribute to the chaotic nature of the system, and whether local and or global synchronization can occur given a nonzero time delay. 
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/order_params_K=43.8, v=500, sig0, T=50.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=0.2$, $v' = 500 \iff v = 0.5$.}
+        \label{fig:order_params_v0.5_lam0.2}
+        \end{subfigure}
+    \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/order_params_K=43.8, v=50000, sig0, T=50.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=0.2$, $v' = 50000 \iff v = 50$.}
+        \label{fig:order_params_v50_lam0.2}
+     \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 2: Log-Log and shorter Poincaré plot, centered in equal 0.48\textwidth columns
+     \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/order_params_K=219, v=500, sig0, T=50.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=1$, $v' = 500\iff v = 0.5$.}
+        \label{fig:order_params_v0.5_lam1}
+      \end{subfigure}
+    \hfill
+        \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{figures/order_params_K=219, v=50000, sig0, T=50.png}
+        \caption{Poincaré plot of the global order parameter for the baseline simulation.}
+        \label{fig:order_params_v50_lam1}
+        \end{subfigure}
+
+    \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=1$, $v' = 50000 \iff v = 50$.}
+    \label{fig:baseline_combined}
+    \end{figure}
+
+Here, we assume the delay scaling parameter to be $\gamma = 1$, and the length to each node to be the standard $L_{ij} = 40 \ \text{mm}. $ In investigating different cortical coupling strengths and velocities $v_{ij}$, we found the following. Increasing the coupling parameter results in increased synchrony between rich club and peripheral nodes. In general, the global synchrony parameter is much closer in magnitude to that of the peripheral nodes, as expected.  For a fixed coupling strength, increasing the velocity corresponds to a slower time delay, thereby moving the system toward a stable configuration; greater time delays display chaos. The bifurcation between chaotic and stable behavior depends on the coupling parameter. That is, the velocity $v$ at which the system becomes stable decreases as the coupling parameter $\lambda$ increases. Also, by visual inspection of the graph, at a given velocity, as the coupling parameter increases, the frequency of chaotic oscillations increases in $R(t)$. 
+
+Investigating the Lyapunov exponent as an inverse function of the time delay shows that lower time delays lead to bifurcations. This is indicated by the crossing of the Lyapunov exponent below 0 and above 0 as velocity $v$ changes. Here, since we limit the resolution of the sweep on a logarithmic scale, we note that there may be more bifurcations that occur that aren't necessarily visible on this plot. For the higher coupling strengths such that $\lambda \in [0.1, 1]$, the descent from chaos into stability becomes more obvious. Being limited computationally, we can infer that at small enough time delays, the system remains completely stable (corresponding to the results found in the original paper). This is also corroborated by Figure \ref{fig:order_params_v50_lam1}. 
+
+In the critical regime $\lambda \in [0.02, 0.04]$, a low coupling strength leads to more chaotic behavior overall. Interestingly, we see that bifurcations occur for fairly low values of the velocity for $\lambda =0.01$, and that a few bifurcations occur for $\lambda=0.02$ fr $v > 10,000$. At the same time, for slightly higher coupling strengths still within the critical régime, the systems remain in chaos for every tested value of $v$. This suggests that stronger coupling reduced the conduction velocity needed to suppress sustained perturbation growth over the measured interval.
+
+
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/lyapunov_vs_velocity_low_coupling.png}
+        \caption{Lyapunov exponent computed for lower values of the coupling parameter $\lambda$, including the critical regime from the original paper. }
+        \label{fig:lya_low}
+        \end{subfigure}
+    \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/lyapunov_vs_velocity_high_coupling.png}
+        \caption{Lyapunov exponent computed for higher values of the coupling parameter $\lambda. $}
+        \label{fig:lya_high}
+     \end{subfigure}
+
+    \vspace{0.75em}
+    \end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/synchronization_heatmap_vmax_0.1_lowk.png}
+        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{tot}$ and conduction velocity $v$, for a critical coupling constant $\lambda = 0.03$. The delay parameter is held at $\gamma =5$. }
+        \label{fig:lowhm}
+        \end{subfigure}
+    \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/lyapunov_vs_velocity_lowk.png}
+        \caption{Lyapunov exponent as a function of conduction velocity for $\sigma_{tot} \in \{0, 1, 2, 4, 8\}$, for a low coupling constant $\lambda = 0.03$. }
+        \label{fig:lowly}
+     \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 2: Log-Log and shorter Poincaré plot, centered in equal 0.48\textwidth columns
+     \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/synchronization_heatmap_vmax_0.4.png}
+        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{tot}$ and conduction velocity $v$, for a high coupling constant $\lambda = 1$. The delay parameter is held at $\gamma =5$.}
+        \label{fig:highhm}
+      \end{subfigure}
+    \hfill
+        \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{figures/lyapunov_vs_velocity_highk.png}
+        \caption{Lyapunov exponent as a function of conduction velocity $\sigma_{tot} \in \{0, 1, 2, 4, 8\}$, for a high coupling constant $\lambda = 1$.  }
+        \label{fig:highly}
+        \end{subfigure}
+
+    \caption{Synchronization parameter $R(t)$ as a function of $\sigma_{tot}$ and $v$, and Lyapunov exponents as a function of $v$} for a low (critical) coupling constant $\lambda = 0.03$ and a high coupling constant $\lambda=1$, $T=100$, $\gamma=5$. 
+    \label{fig:noise-delay}
+    \end{figure}
+
+To investigate the effects of a combination of stochastic noise and time delays in the coupled oscillator model, we vary $\sigma_{tot}$ and the conduction velocity $v$. For a nonzero $\sigma_{tot}$, we use three seeds to initialize the stochastic component, such that the Lyapunov plots are shaded to indicate the mean and standard deviation of the result. Figure \ref{fig: noise-delay} shows that for a low value of the coupling constant, $\lambda=0.03$ in this case, that the synchronization values remain fairly low for any given conduction velocity. However, as the time delay decreases such that $v$ increases, $R(t)$ increases. At the same time, in averaging the Lyapunov exponent over the five values of $\sigma_{tot}$ in figure \ref{fig:lowly}, there is higher variability in the level of chaos. For a higher coupling constant $\lambda =1$, the synchronization parameter $R(t)$ is higher for any combination of $\sigma_{tot}$ and conduction velocity $v$ as expected. The Lyapunov exponent remains greater than 0 but the plot indicates that for a large enough $v$, that the system would become stable. Interestingly, across the three trials per value of $\sigma_{tot}$, the standard deviation is much lower; thus, the coupling constant does some work to counteract the randomness coming from the noise and time delay. 
+
+\end{document}

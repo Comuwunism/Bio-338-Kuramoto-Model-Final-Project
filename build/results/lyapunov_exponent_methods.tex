@@ -1,0 +1,72 @@
+% Methods subsection for inclusion in a LaTeX document with \usepackage{amsmath}.
+\subsection{Estimation of the largest Lyapunov exponent}
+
+For each conduction velocity \(v\), we estimated the largest Lyapunov
+exponent of the deterministic Kuramoto network over \(20 \leq t \leq 50\) s.
+The calculation tracks the growth of a single perturbation to the phase
+history of all \(N=219\) oscillators.
+
+\begin{enumerate}
+    \item \textbf{Integrate the delayed phase equations.}
+    Let \(\theta_i^n\) be the phase of oscillator \(i\) at
+    \(t_n=n\Delta t\), where \(\Delta t=0.002\,\mathrm{s}\).
+    For each edge, we convert its travel time \(L_{ij}/v\) to the nearest
+    integer number of timesteps,
+    \[
+        d_{ij} = \operatorname{round}
+            \left(\frac{L_{ij}}{v\Delta t}\right).
+    \]
+    We evolve the phases using forward Euler,
+    \[
+        \theta_i^{n+1}
+        = \theta_i^n + \Delta t
+          \left[\omega_i + \frac{K}{N}\sum_{j=1}^{N}
+             W_{ij}\sin\!\left(\theta_j^{n-d_{ij}}-\theta_i^n\right)
+          \right],
+    \]
+    where \(\omega_i\) is the natural angular frequency, \(K=45\) is
+    the coupling strength, and \(W_{ij}\) is the rescaled edge weight.
+    The natural frequencies and overlapping initial phase histories
+    are held fixed across velocities.
+
+    \item \textbf{Evolve the linearized perturbation.}
+    Let \(\delta_i^n\) be an infinitesimal perturbation to \(\theta_i^n\).
+    Differentiating the Euler update gives
+    \[
+        \delta_i^{n+1}
+        = \delta_i^n + \frac{K\Delta t}{N}\sum_{j=1}^{N}
+           W_{ij}\cos\!\left(\theta_j^{n-d_{ij}}-\theta_i^n\right)
+           \left(\delta_j^{n-d_{ij}}-\delta_i^n\right).
+    \]
+    If \(D\) is the largest delay in timesteps among coupled pairs, the
+    perturbation state \(\Delta_n\) contains \(N(D+1)\) entries spanning
+    timesteps \(n-D\) through \(n\). We initialize the history by repeating
+    one seeded Gaussian vector across the initial \(D+1\) time levels and
+    normalize the resulting history to unit norm.
+
+    \item \textbf{Measure growth and renormalize.}
+    At the end of each one-second interval, we compute the Euclidean norm
+    of the full perturbation history,
+    \[
+        \|\Delta_n\|_2
+        = \left(\sum_{\ell=0}^{D}\sum_{i=1}^{N}
+                 \bigl(\delta_i^{n-\ell}\bigr)^2\right)^{1/2}.
+    \]
+    Each interval starts with \(\|\Delta\|_2=1\), so the norm at its end
+    is the growth factor \(g_k\) for the interval ending at \(t=k\,\mathrm{s}\).
+    We divide the entire perturbation history by \(g_k\) before continuing,
+    which preserves its direction and resets its norm to one.
+
+    \item \textbf{Average the logarithmic growth after the transient.}
+    We evolve and renormalize the perturbation during the first
+    \(20\,\mathrm{s}\) to allow its direction to begin aligning with the
+    dominant growth direction. We accumulate growth only over the next
+    \(30\,\mathrm{s}\) and report
+    \[
+        \widehat{\lambda}_{\max}(v)
+        = \frac{1}{30\,\mathrm{s}}\sum_{k=21}^{50}\log g_k .
+    \]
+    The result, in \(\mathrm{s}^{-1}\), is one finite-time estimate per
+    velocity. A positive estimate indicates net growth of the perturbation
+    over the measurement window.
+\end{enumerate}
