@@ -20,7 +20,7 @@
 \usepackage[american,siunitx]{circuitikz}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning}
-\addbibresource{references.bib}
+\addbibresource{breference.bib}
 \setlength{\parskip}{0.4em}
 \setlist[enumerate]{leftmargin=*,label=\textbf{(\alph*)},itemsep=0.75em}
  
@@ -188,8 +188,7 @@ history of all \(N=219\) oscillators.
 \section{Results}
 \subsection{Baseline Simulation (no noise, no delays))}
 As a baseline, we ran the model with no noise ($\sigma=0$), no delays ($\tau = 0$), and a global coupling constant of 15 for fifty seconds. This leads to the following plots (note that since the delays and noise are both zero, the two plots are the same). We can see that the global order parameter is much closer in value and shape to the peripheral order parameter. This makes sense since 85\% of the nodes are peripheral and so the global average should tend towards that. What's interesting is to see how the global order parameter varies with the rich order parameter. We can see in Figure \ref{fig:loglog_k15} that it seems roughly linear at the start before devolving into chaos.
-We can also discern that the system is chaotic with a Poincaré plot (see Figure \ref{fig:poincare_k15}). For a large global coupling, such as $K=45$, we see that the system exhibits a lot more predictable behavior. We see that as a whole, the system is quite coupled with the global order parameter sitting around 0.9. 
-Some interesting things to note is that $\Phi_\peri$ lags behind $\Phi_\rich$. Intuitively this makes sense because the rich nodes are the ones that are influencing the rest of the system. It isn't until $K$ is very large (like $K=1000$) that the system becomes completely synchronized. Further results can be seen in the results folder of the \href{https://github.com/Comuwunism/Bio-338-Kuramoto-Model-Final-Project}{Github}.
+We can also discern that the system is chaotic with a Poincaré plot (see Figure \ref{fig:poincare_k15}). Some interesting things to note is that $\Phi_\peri$ lags behind $\Phi_\rich$. Intuitively this makes sense because the rich nodes are the ones that are influencing the rest of the system. It isn't until $K$ is very large (like $K=1000$) that the system becomes completely synchronized. Further results can be seen in the results folder of the \href{https://github.com/Comuwunism/Bio-338-Kuramoto-Model-Final-Project}{Github}.
 
 \begin{figure}[htbp]
     \centering
@@ -408,7 +407,7 @@ where $i$ indicates an element of $P_0$ and $R$ being selected.
 \end{figure}
 
 
-As shown in Figure \ref{fig:four}, increasing noise amplitude (across $\sigma_{tot}$ from 0 to 15) does not remove collective synchronization. In all noise levels, $R(t)$ climbs rapidly (t=0 to t=10) and remains hovering around a steady value. Similarly, the relative phase lag $\Delta \Phi(t) = \Phi_\mathcal{P} - \Phi_{\mathcal{R}}$. settles close to 0 radians, with a slight negative offset, indicating that $R$ still leads $P$ slightly as expected. 
+As shown in Figure \ref{fig:four}, increasing noise amplitude (across $\sigma_{tot}$ from 0 to 15) does not remove collective synchronization. In all noise levels, $R(t)$ climbs rapidly (t=0 to t=10) and remains hovering around a steady value. Similarly, the relative phase lag $\Delta \Phi(t) = \Phi_\mathcal{P} - \Phi_{\mathcal{R}}$. settles close to 0 radians, with a slight negative offset, indicating that $R$ still leads $P$ slightly as expected.
 
 Comparing rich-club noise and peripheral noise schemes reveals asymmetry in fluctuations in the network. In rich-club noise, the noise budget is concentrated onto the smaller hub set, thereby creating larger per-node variance and “kicks” ($\frac{1}{\sqrt{33}}$ vs $\frac{1}{\sqrt{186}}$). Thus, larger$ R_R(t)$ and $\Delta \Phi(t)$ jitter is produced as $\sigma _{tot}$ increases. However, intra-club and global coupling prevents desynchronization from the direct perturbation of the hub, thereby creating a stable hover around a high order parameter. Distributing the same variance budget across the peripheral nodes keeps $R_R(t)$ smooth around a high order parameter due to high intra-club coupling, shifting low-amplitude fluctuations onto $R_P(t)$ and the global $R(t)$. 
 
@@ -502,14 +501,14 @@ Therefore, in the absence of delays, strong coupling in the network buffers macr
      \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth]{{results/figures/synchronization_heatmap_vmax_0.1_lowk}.png}
-        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{tot}$ and conduction velocity $v$, for a critical coupling constant $\lambda = 0.03$. The delay parameter is held at $\gamma =5$. }
+        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{\mathrm{tot}}$ and conduction velocity $v$, for a critical coupling constant $\lambda = 0.03$. The delay parameter is held at $\gamma = 5$.}
         \label{fig:lowhm}
         \end{subfigure}
     \hfill
      \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth]{{results/figures/lyapunov_vs_velocity_lowk}.png}
-        \caption{Lyapunov exponent as a function of conduction velocity for $\sigma_{tot} \in \{0, 1, 2, 4, 8\}$, for a low coupling constant $\lambda = 0.03$. }
+        \caption{Lyapunov exponent as a function of conduction velocity for $\sigma_{\mathrm{tot}} \in \{0, 1, 2, 4, 8\}$ and a low coupling constant $\lambda = 0.03$.}
         \label{fig:lowly}
      \end{subfigure}
 
@@ -519,22 +518,40 @@ Therefore, in the absence of delays, strong coupling in the network buffers macr
      \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth]{{results/figures/synchronization_heatmap_vmax_0.4}.png}
-        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{tot}$ and conduction velocity $v$, for a high coupling constant $\lambda = 1$. The delay parameter is held at $\gamma =5$.}
+        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{\mathrm{tot}}$ and conduction velocity $v$, for a high coupling constant $\lambda = 1$. The delay parameter is held at $\gamma = 5$.}
         \label{fig:highhm}
       \end{subfigure}
     \hfill
         \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{{results/figures/lyapunov_vs_velocity_highk}.png}
-        \caption{Lyapunov exponent as a function of conduction velocity $\sigma_{tot} \in \{0, 1, 2, 4, 8\}$, for a high coupling constant $\lambda = 1$.  }
+        \caption{Lyapunov exponent as a function of conduction velocity for $\sigma_{\mathrm{tot}} \in \{0, 1, 2, 4, 8\}$ and a high coupling constant $\lambda = 1$.}
         \label{fig:highly}
         \end{subfigure}
 
-    \caption{Synchronization parameter $R(t)$ as a function of $\sigma_{tot}$ and $v$, and Lyapunov exponents as a function of $v$} for a low (critical) coupling constant $\lambda = 0.03$ and a high coupling constant $\lambda=1$, $T=100$, $\gamma=5$. 
+    \caption{Synchronization parameter $R(t)$ as a function of $\sigma_{\mathrm{tot}}$ and $v$, and Lyapunov exponents as a function of $v$, for low (critical) coupling $\lambda = 0.03$ and high coupling $\lambda = 1$, with $T=100$ and $\gamma=5$.}
     \label{fig:noise-delay}
     \end{figure}
 
-To investigate the effects of a combination of stochastic noise and time delays in the coupled oscillator model, we vary $\sigma_{tot}$ and the conduction velocity $v$. For a nonzero $\sigma_{tot}$, we use three seeds to initialize the stochastic component, such that the Lyapunov plots are shaded to indicate the mean and standard deviation of the result. Figure \ref{fig: noise-delay} shows that for a low value of the coupling constant, $\lambda=0.03$ in this case, that the synchronization values remain fairly low for any given conduction velocity. However, as the time delay decreases such that $v$ increases, $R(t)$ increases. At the same time, in averaging the Lyapunov exponent over the five values of $\sigma_{tot}$ in figure \ref{fig:lowly}, there is higher variability in the level of chaos. For a higher coupling constant $\lambda =1$, the synchronization parameter $R(t)$ is higher for any combination of $\sigma_{tot}$ and conduction velocity $v$ as expected. The Lyapunov exponent remains greater than 0 but the plot indicates that for a large enough $v$, that the system would become stable. Interestingly, across the three trials per value of $\sigma_{tot}$, the standard deviation is much lower; thus, the coupling constant does some work to counteract the randomness coming from the noise and time delay. 
+To investigate the effects of a combination of stochastic noise and time delays in the coupled oscillator model, we vary $\sigma_{\mathrm{tot}}$ and the conduction velocity $v$. For a nonzero $\sigma_{\mathrm{tot}}$, we use three seeds to initialize the stochastic component, so that the Lyapunov plots are shaded to indicate the mean and standard deviation of the result. Figure \ref{fig:noise-delay} shows that for a low value of the coupling constant, $\lambda=0.03$, the synchronization values remain fairly low for any given conduction velocity. However, as the time delay decreases so that $v$ increases, $R(t)$ increases. At the same time, the variability in the Lyapunov exponent averaged over the five values of $\sigma_{\mathrm{tot}}$ in Figure~\ref{fig:lowly} indicates more chaos. For a higher coupling constant $\lambda =1$, the synchronization parameter $R(t)$ is higher for any combination of $\sigma_{\mathrm{tot}}$ and conduction velocity $v$, as expected. The Lyapunov exponent remains greater than 0, but the plot indicates that for sufficiently large $v$, the system may become stable. Interestingly, across the three trials per value of $\sigma_{\mathrm{tot}}$, the standard deviation is much lower; thus, the coupling constant helps counteract the randomness from the noise and time delay. 
+
+
+\section{Discussion}
+We were able to reproduce the delay-free, noise-free regime baseline ($\sigma_{tot} = 0$,  $\tau = 0$), which demonstrate that the dense, interconnected rich-club (R) synchronizes earlier and more tightly than the peripheral nodes (P), thereby leading the peripheral nodes in phase ($\Delta \Phi(t) = \Phi_{\mathcal{P}} - \Phi_{\mathcal{R}} < 0$). Thus, the rich-club acts as the central integrator of global synchrony. However, to manipulate the network to gauge its response to noise and time delay, we also observe the Lyapunov exponent to explore boundaries between periodic and chaotic behavior even with synchrony as imposed by the coupling parameter $\lambda$. 
+
+As a result, we observed additional changes in the model that may further elucidate the biology of the neuronal network. First, upon manipulating the coupling budget K, we found that higher K increases the strength by which the network is able to transition from low coherence to high synchronization, as well as its ability to suppress noise-induced jitter. Thus, we observe a bifurcation that transitions the irregular oscillations of phase to one that is phase-locked and smooth.
+
+Secondly, low conduction delay scaling maintained high synchrony, while reversing the roles of the peripheral and rich club nodes in that peripheral nodes lead rich club nodes. By slowly increasing the delay scaling, between $\gamma = 0.35$ and $0.37$ a Hopf bifurcation occurs, shifting synchronized oscillations to irregular, chaotic oscillations. 
+
+Similarly, velocity affects the rate at which information travels between nodes, effectively affecting the delay in phase between nodes. Thus, a similar Hopf bifurcation can be observed from high velocity (low delay) to low velocity (high delay).
+
+Finally, the addition and manipulation of noise does not affect the phase coherence of the network, but increases the jitter of the phases as noise increases. A higher coupling constant restores the system from significant stochastic fluctuations.
+
+The initialization of delay into the system accounts for distant connections and long neurons to accumulate greater propagation lag. By doing so, the phase leader shifts from the rich-club nodes to the peripheral nodes, indicating the effect physical lengths of neurons and networks have on oscillations. Since propagation delay scales with tract length, the generally higher length from rich-club hubs to itself or rich-club hubs to peripheral nodes accumulate larger transmission lags compared to shorter peripheral node connections. Thus, the peripheral nodes begin to lead the rich-club hubs in phase, but the high internal connectivity in rich-club hubs (connection-rich neuronal hubs) still anchor the network’s global coherence.
+
+Given that increasing the coupling budget in turn increases the network’s ability to maintain high synchronization and reduce noise jitter, we can suppose that a higher coupling budget results in tighter timing coordination between neural populations. When a neuronal network has excessive input that results in a stochastic-like noise due to high arousal or external stimuli, the network is able to adjust the coupling budget to increase the synchrony of the network through physiological factors such as hormonal changes with norepinephrine. In this example, the release of norepinephrine, in response to stress, increases neuronal excitability and synaptic responsiveness, which act to functionally raise K as aforementioned. However, maintaining high global synchrony is energetically costly and can force synchronization of different systems, leading to electrical anomalies like that of epileptic seizures \cite{jiruska_synchronization_2013}. Therefore, delay tuning provide an additional dimension to regulate network synchrony (via the bifurcation) through intrinsic factors such as myelination and axon diameter that affect signal velocity, or signal diversity in the network such as slow theta and alpha oscillations and faster gamma oscillations \cite{roux_working_2014}. 
+
+An experiment that would provide data to help a researcher decide which of the two models would be better necessitates a study on electrical signals in the brain. This could be the use of electrocorticography (ECoG) to measure electrical signals from groups of neurons in conjunction with a tractography to measure spatial distances between neuron groups\cite{parvizi_promises_2018}, \cite{sharma_exploring_2024}. The ECoG would resolve subnetwork and global coherence, phase differences, and fluctuation variance via electrical signal measurement, which can be combined with the data from tractography as a measure of delay due to neuronal distances. One example would be to test phase leadership in different regions while measuring electrical frequency (alpha/beta/gamma waves) to see whether delay can affect phase leadership.
 
 
 
