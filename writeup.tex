@@ -109,6 +109,81 @@ We choose to track phase lag between $\Phi_\text{rich}$ and $\Phi_\text{peri}$ u
 and then obtaining its angle where the bar denotes the complex conjugate.
 
 
+\subsection{Estimation of the largest Lyapunov exponent}
+
+For each conduction velocity \(v\), we estimated the largest Lyapunov
+exponent of the deterministic Kuramoto network over \(20 \leq t \leq 50\) s.
+The calculation tracks the growth of a single perturbation to the phase
+history of all \(N=219\) oscillators.
+
+\begin{enumerate}
+    \item \textbf{Integrate the delayed phase equations.}
+    Let \(\theta_i^n\) be the phase of oscillator \(i\) at
+    \(t_n=n\Delta t\), where \(\Delta t=0.002\,\mathrm{s}\).
+    For each edge, we convert its travel time \(L_{ij}/v\) to the nearest
+    integer number of timesteps,
+    \[
+        d_{ij} = \operatorname{round}
+            \left(\frac{L_{ij}}{v\Delta t}\right).
+    \]
+    We evolve the phases using forward Euler,
+    \[
+        \theta_i^{n+1}
+        = \theta_i^n + \Delta t
+          \left[\omega_i + \frac{K}{N}\sum_{j=1}^{N}
+             W_{ij}\sin\!\left(\theta_j^{n-d_{ij}}-\theta_i^n\right)
+          \right],
+    \]
+    where \(\omega_i\) is the natural angular frequency, \(K=45\) is
+    the coupling strength, and \(W_{ij}\) is the rescaled edge weight.
+    The natural frequencies and overlapping initial phase histories
+    are held fixed across velocities.
+
+    \item \textbf{Evolve the linearized perturbation.}
+    Let \(\delta_i^n\) be an infinitesimal perturbation to \(\theta_i^n\).
+    Differentiating the Euler update gives
+    \[
+        \delta_i^{n+1}
+        = \delta_i^n + \frac{K\Delta t}{N}\sum_{j=1}^{N}
+           W_{ij}\cos\!\left(\theta_j^{n-d_{ij}}-\theta_i^n\right)
+           \left(\delta_j^{n-d_{ij}}-\delta_i^n\right).
+    \]
+    If \(D\) is the largest delay in timesteps among coupled pairs, the
+    perturbation state \(\Delta_n\) contains \(N(D+1)\) entries spanning
+    timesteps \(n-D\) through \(n\). We initialize the history by repeating
+    one seeded Gaussian vector across the initial \(D+1\) time levels and
+    normalize the resulting history to unit norm.
+
+    \item \textbf{Measure growth and renormalize.}
+    At the end of each one-second interval, we compute the Euclidean norm
+    of the full perturbation history,
+    \[
+        \|\Delta_n\|_2
+        = \left(\sum_{\ell=0}^{D}\sum_{i=1}^{N}
+                 \bigl(\delta_i^{n-\ell}\bigr)^2\right)^{1/2}.
+    \]
+    Each interval starts with \(\|\Delta\|_2=1\), so the norm at its end
+    is the growth factor \(g_k\) for the interval ending at \(t=k\,\mathrm{s}\).
+    We divide the entire perturbation history by \(g_k\) before continuing,
+    which preserves its direction and resets its norm to one.
+
+    \item \textbf{Average the logarithmic growth after the transient.}
+    We evolve and renormalize the perturbation during the first
+    \(20\,\mathrm{s}\) to allow its direction to begin aligning with the
+    dominant growth direction. We accumulate growth only over the next
+    \(30\,\mathrm{s}\) and report
+    \[
+        \widehat{\lambda}_{\max}(v)
+        = \frac{1}{30\,\mathrm{s}}\sum_{k=21}^{50}\log g_k .
+    \]
+    The result, in \(\mathrm{s}^{-1}\), is one finite-time estimate per
+    velocity. A positive estimate indicates net growth of the perturbation
+    over the measurement window.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%% RESULTS %%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Results}
 \subsection{Baseline Simulation (no noise, no delays))}
@@ -154,27 +229,73 @@ Some interesting things to note is that $\Phi_\peri$ lags behind $\Phi_\rich$. I
     \label{fig:baseline_combined}
 \end{figure}
 \subsection{No Noise with Delays}
-For this section, we analyze a system with no noise but with nonzero delays. We start with an initial velocity of $v=5 \tfrac{m}{s}$, $K=50$, and $\gamma = .3$ and run it for $T=50$ seconds. We notice that the system is in roughly the same state as the baseline simulation with the system settling into a relatively stable state. There are some slight fluctuations but it is all around the same $R(t)$ for the duration of the simulation. One interesting thing to note is that the peripheral nodes now \emph{lead} the rich nodes. One possible explanation for that is because the rich nodes are heavily connected with lots of long-range connections, which introduce significant delays in their interactions. But since the rich nodes synchronize together relatively quickly, they still induce phase coherence in the peripheral nodes. 
+Next, we investigate the effects of the time delay through the lens of the coupling parameter $\lambda = \frac{K}{N}$. With $\lambda$ being the only available parameter to change in the original behavior, it plays a significant role in the transition from local to global synchronization in the Kuramoto coupled oscillator model. The authors note that a transition from $\lambda = 0.02$ to $\lambda = 0.04$ drove home the conclusion that intramodular synchrony was highest among the ``rich club" nodes than the peripheral ones. This régime of $\lambda$ also shifts the behavior of the connectome to local synchronization among pairs of nodes to global synchronization, suggesting that hub nodes facilitate global synchronization. Here, we investigate how combinations of the coupling parameter $\lambda$ and the velocity $v$, which is inversely related to the time-delay, contribute to the chaotic nature of the system, and whether local and or global synchronization can occur given a nonzero time delay. 
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/results/figures/order_params_K=43.8, v=500, sig0, T=50}.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=0.2$, $v' = 500 \iff v = 0.5$.}
+        \label{fig:order_params_v0.5_lam0.2}
+        \end{subfigure}
+    \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/results/figures/order_params_K=43.8, v=50000, sig0, T=50}.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=0.2$, $v' = 50000 \iff v = 50$.}
+        \label{fig:order_params_v50_lam0.2}
+     \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 2: Log-Log and shorter Poincaré plot, centered in equal 0.48\textwidth columns
+     \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/results/figures/order_params_K=219, v=500, sig0, T=50}.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=1$, $v' = 500\iff v = 0.5$.}
+        \label{fig:order_params_v0.5_lam1}
+      \end{subfigure}
+    \hfill
+        \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{{build/results/figures/order_params_K=219, v=50000, sig0, T=50}.png}
+        \caption{Poincaré plot of the global order parameter for the baseline simulation.}
+        \label{fig:order_params_v50_lam1}
+        \end{subfigure}
+
+    \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $\lambda=1$, $v' = 50000 \iff v = 50$.}
+    \label{fig:baseline_combined}
+    \end{figure}
+
+Here, we assume the delay scaling parameter to be $\gamma = 1$, and the length to each node to be the standard $L_{ij} = 40 \ \text{mm}. $ In investigating different cortical coupling strengths and velocities $v_{ij}$, we found the following. Increasing the coupling parameter results in increased synchrony between rich club and peripheral nodes. In general, the global synchrony parameter is much closer in magnitude to that of the peripheral nodes, as expected.  For a fixed coupling strength, increasing the velocity corresponds to a slower time delay, thereby moving the system toward a stable configuration; greater time delays display chaos. The bifurcation between chaotic and stable behavior depends on the coupling parameter. That is, the velocity $v$ at which the system becomes stable decreases as the coupling parameter $\lambda$ increases. Also, by visual inspection of the graph, at a given velocity, as the coupling parameter increases, the frequency of chaotic oscillations increases in $R(t)$. 
+
+Investigating the Lyapunov exponent as an inverse function of the time delay shows that lower time delays lead to bifurcations. This is indicated by the crossing of the Lyapunov exponent below 0 and above 0 as velocity $v$ changes. Here, since we limit the resolution of the sweep on a logarithmic scale, we note that there may be more bifurcations that occur that aren't necessarily visible on this plot. For the higher coupling strengths such that $\lambda \in [0.1, 1]$, the descent from chaos into stability becomes more obvious. Being limited computationally, we can infer that at small enough time delays, the system remains completely stable (corresponding to the results found in the original paper). This is also corroborated by Figure \ref{fig:order_params_v50_lam1}
+
+In the critical regime $\lambda \in [0.02, 0.04]$, a low coupling strength leads to more chaotic behavior overall. Interestingly, we see that bifurcations occur for fairly low values of the velocity for $\lambda =0.01$, and that a few bifurcations occur for $\lambda=0.02$ fr $v > 10,000$. At the same time, for slightly higher coupling strengths still within the critical régime, the systems remain in chaos for every tested value of $v$. This suggests that stronger coupling reduced the conduction velocity needed to suppress sustained perturbation growth over the measured interval.
+
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}[t]{0.48\textwidth}
+    % Row 1: Both wide order-parameter plots
+     \begin{subfigure}[t]{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{{results/weighted/K=50, v=5, delay=0.36, sig0, T=50/order_params_K=50, v=5, delay=0.36, sig0, T=50}.png}
-        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=50$ with $\gamma=0.36$.}
-    \end{subfigure}
+        \includegraphics[width=\linewidth]{build/results/figures/lyapunov_vs_velocity_low_coupling.png}
+        \caption{Lyapunov exponent computed for lower values of the coupling parameter $\lambda$, including the critical regime from the original paper. }
+        \label{fig:lya_low}
+        \end{subfigure}
     \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
+     \begin{subfigure}[t]{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{{results/weighted/K=50, v=5, delay=0.37, sig0, T=50/order_params_K=50, v=5, delay=0.37, sig0, T=50}.png}
-        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=50$ with $\gamma=0.37$.}
-    \end{subfigure}
-    \caption{Bifurcation in the system with no noise but with delays for $K=50$ and $v=5$.}
-    \label{fig:noNoiseDelayBifurcation}
-\end{figure}
-Around $\gamma =.35$ and $\gamma = .37$, the system undergoes a bifurcation in which we notice a relatively stable order parameter (both $R_\rich$ and $R_\peri$) turns into chaotic oscillations (see Figure \ref{fig:noNoiseDelayBifurcation}). For higher values of $\gamma$, the system remains in a chaotic state, indicating that the delays have a significant impact on the synchronization properties of the network. In fact, the frequency of the oscillations increase dramatically as $\gamma$ increases. Again, the results can be seen in the results folder of the \href{https://github.com/Comuwunism/Bio-338-Kuramoto-Model-Final-Project}{Github}. Particularly for $K=50$, $v=1$, where $\gamma$ is varied between .03 to 6.
+        \includegraphics[width=\linewidth]{build/results/figures/lyapunov_vs_velocity_high_coupling.png}
+        \caption{Lyapunov exponent computed for higher values of the coupling parameter $\lambda. $}
+        \label{fig:lya_high}
+     \end{subfigure}
 
-This bifurcation motivates the idea that there could possibly be periodic bifurcations in the system as the delay parameter $\gamma$ is varied. Intuitively this makes sense because the entire system is composed of oscillators so if our delays are large enough such that it loops back on itself, we can expect periodic bifurcations to occur. However, this is likely impossible to observe in the current connectome because the lengths of the connections have a wide range of values which means a $2\pi$ delay for one oscillator is most likely not a $2\pi$ delay for another oscillator. If we modify the connectome such that all the connections are equal, perhaps we may be able to observe these periodic bifurcations. If we simulate the connectome with $40$mm connections with $K=50$ and $v=1$ for $\gamma \in \{.1,.5,1.25,2.5,5\}$, we can now see that the system exhibits periodic bifurcations as expected.
+    \vspace{0.75em}
+\end{figure}
+
+One can ask the question whether or not we can have periodic bifurcations. Intuitively this makes sense because the entire system is composed of oscillators so if our delays are large enough such that it loops back on itself, we can expect periodic bifurcations to occur. However, this is likely impossible to observe in the current connectome because the lengths of the connections have a wide range of values which means a $2\pi$ delay for one oscillator is most likely not a $2\pi$ delay for another oscillator. If we modify the connectome such that all the connections are equal, perhaps we may be able to observe these periodic bifurcations. If we simulate the connectome with $40$mm connections with $K=50$ and $v=1$ for $\gamma \in \{.1,.5,1.25,2.5,5\}$, we can now see that the system exhibits periodic bifurcations as expected.
 
 \begin{figure}[htbp]
     \centering
@@ -223,6 +344,199 @@ This bifurcation motivates the idea that there could possibly be periodic bifurc
     \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t) = \Phi_{\mathcal{P}} - \Phi_{\mathcal{R}}$ across delay-scaling values $\gamma \in \{0.1, 0.5, 1.25, 2.5, 5.0\}$ for uniform lengths ($L_{ij} \equiv 40\text{ mm}$), $K=50$, $v=1\text{ m/s}$, $\sigma=0$, and $T=100\text{ s}$.}
     \label{fig:uniform_2pi_reset}
 \end{figure}
+
+
+
+\subsection{Noise without Delays}
+To isolate the impact of stochasticity from conduction delays, we set $\tau_i$ to 0 (letting $v \to \infty$) and introduce additive Gaussian white noise $\sigma_i d W_i(t)$. To fairly compare rich club and peripheral nodes through an equal total noise-variance budget $\sigma _{tot}$, the noise amplitudes were partitioned as:
+\begin{equation}
+\sigma_{Ri} = \frac{\sigma_{tot}}{\sqrt{|R_i|}},
+\end{equation}
+where $i$ indicates an element of $R_0$ and $P$ being selected; and
+\begin{equation}
+    \sigma_{Pi} =\frac{\sigma_{tot}}{\sqrt{|P_i|}}, 
+\end{equation}
+where $i$ indicates an element of $P_0$ and $R$ being selected. 
+
+
+\begin{figure}[htbp]
+    \centering
+    % Row 1: gamma = 0.1 and gamma = 0.5
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 4_/order_params_K=50, vInf, noDelay, sig=0, T=50}.png}
+        \caption{$\sigma_{tot} = 0$}
+        \label{fig:uniform_gamma_01}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 4_/order_params_K=50, vInf, noDelay, sig=1, T=50}.png}
+        \caption{$\sigma_{tot} = 0$}
+        \label{fig:uniform_gamma_05}
+    \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 2: gamma = 1.25 and gamma = 2.5
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 4_/order_params_K=50, vInf, noDelay, sig=5, T=50}.png}
+        \caption{$\sigma_{tot} = 0$}
+        \label{fig:uniform_gamma_125}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 4_/order_params_K=50, vInf, noDelay, sig=10, T=50}.png}
+        \caption{$\sigma_{tot} = 0$}
+        \label{fig:uniform_gamma_25}
+    \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 3: gamma = 5 (centered)
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 4_/order_params_K=50, vInf, noDelay, sig=15, T=50}.png}
+        \caption{$\sigma_{tot} = 5.0$}
+        \label{fig:uniform_gamma_5}
+    \end{subfigure}
+
+    \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t) = \Phi_{\mathcal{P}} - \Phi_{\mathcal{R}}$ across delay-scaling values across $\sigma_{tot} \in \{0, 1, 5, 10, 15\}$ for uniform lengths ($L_{ij} \equiv 40\text{ mm}$), $K=50$, $v=1\text{ m/s}$, $\gamma=5$, and $T=100\text{ s}$.}
+    \label{fig:four}
+\end{figure}
+
+
+As shown in Figure \ref{fig:four}, increasing noise amplitude (across $\sigma_{tot}$ from 0 to 15) does not remove collective synchronization. In all noise levels, $R(t)$ climbs rapidly (t=0 to t=10) and remains hovering around a steady value. Similarly, the relative phase lag $\Delta \Phi(t) = \Phi_\mathcal{P} - \Phi_{\mathcal{R}}$. settles close to 0 radians, with a slight negative offset, indicating that $R$ still leads $P$ slightly as expected. 
+
+Comparing rich-club noise and peripheral noise schemes reveals asymmetry in fluctuations in the network. In rich-club noise, the noise budget is concentrated onto the smaller hub set, thereby creating larger per-node variance and “kicks” ($\frac{1}{\sqrt{33}}$ vs $\frac{1}{\sqrt{186}}$). Thus, larger$ R_R(t)$ and $\Delta \Phi(t)$ jitter is produced as $\sigma _{tot}$ increases. However, intra-club and global coupling prevents desynchronization from the direct perturbation of the hub, thereby creating a stable hover around a high order parameter. Distributing the same variance budget across the peripheral nodes keeps $R_R(t)$ smooth around a high order parameter due to high intra-club coupling, shifting low-amplitude fluctuations onto $R_P(t)$ and the global $R(t)$. 
+
+Since noisy trajectories and Poincaré plots can appear irregular whether or not the system is chaotic, the largest finite-time Lyapunov exponent was again computed across $\sigma_{tot}$ (ranging from 0 to 15) as shown in \ref{fig:seven}. The values across the range remain near or below zero, indicating that infinitesimal perturbations do not cause exponential divergence. This confirms that the roughness in \ref{fig:four} and irregularities in \ref{fig:five} are likely from the stochastic kicks rather than chaos. Because each point represents a finite 30 second window, small fluctuations around zero reflect the variance of the sample, rather than the definitive transition in rich-club and peripheral stability.
+
+
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 5_/poincare_dPhi_periNoise_tau1_K=50, vInf, noDelay, sig=5, T=50}.png}
+        % \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=15$.}
+        \label{fig:order_params_k15}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 5_/poincare_dPhi_richNoise_tau1_K=50, vInf, noDelay, sig=5, T=50}.png}
+        % \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=45$.}
+        \label{fig:order_params_k45}
+    \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 2: Log-Log and shorter Poincaré plot, centered in equal 0.48\textwidth columns
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 5_/poincare_R_global_periNoise_tau1_K=50, vInf, noDelay, sig=5, T=50}.png}
+        % \caption{Log-Log plot of the global order parameter vs the rich club order parameter.}
+        \label{fig:loglog_k15}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{{build/efigs/_Figure 5_/poincare_R_global_richNoise_tau1_K=50, vInf, noDelay, sig=5, T=50}.png}
+        % \caption{Poincaré plot of the global order parameter for the baseline simulation.}
+        \label{fig:poincare_k15}
+    \end{subfigure}
+
+    \caption{\textit{From left to right, top to bottom} Poincare plots of $\Delta\Phi$ in peripheral noise, delta phi in rich-club noise, global $R(t)$ in peripheral noise, and global $R(t)$ in rich-club noise for $\sigma_{tot} = 5$, $K = 50$, $v = 1$ m/s, $\gamma = 5$, $T = 50$ s. }
+    \label{fig:five}
+\end{figure}
+
+Furthermore, raising K results in lower jitter and stochastic noise (Figure \ref{fig:six}) as expected due to a stronger restoring pull against the stochastic perturbations back to the mean phase. This indicates that a higher coupling budget results in tighter timing coordination between neural populations. In a physiological context, an input of high arousal or uncertainty (thereby creating noise) can be adjusted for by raising the functional coupling constant through activity such as releasing norepinephrine. This increases neuronal excitability and synaptic responsiveness, which act to functionally raise K. In the context of synchronization of signals in the human brain, we wouldn't want to continuously increase K as it would be costly in energy, and disables us from segregating information from epilepsy. Conduction delays help break down strong coupling to allow plasticity and brief coupling \textit{between} systems to transfer information. 
+
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+    \begin{subfigure}[t]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 6_/order_params_K=50, vInf, noDelay, sig=5, T=50}.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=50$.}
+        \label{fig:order_params_k15}
+    \end{subfigure}
+    \vspace{0.75em}
+
+    % Row 2: Log-Log and shorter Poincaré plot, centered in equal 0.48\textwidth columns
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{build/efigs/_Figure 6_/order_params_K=100, vInf, noDelay, sig=5, T=50}.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=100$.}
+        \label{fig:loglog_k15}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{{build/efigs/_Figure 6_/order_params_K=200, vInf, noDelay, sig=5, T=50}.png}
+        \caption{Order parameters $R(t)$ and relative phase lag $\Delta\Phi(t)$ for $K=200$.}
+        \label{fig:poincare_k15}
+    \end{subfigure}
+
+    \caption{Order parameters $R(t)$ and relative phase lag $\Delta \Phi(t) = \Phi_{\mathcal{P}} - \Phi_{\mathcal{R}}$ across $K \in \{50, 100, 200\}$ for $\sigma_{tot}= 5$, $v = 1 $ m/s, $\gamma = 5$, $T = 50$ s.}
+    \label{fig:six}
+\end{figure}
+
+Therefore, in the absence of delays, strong coupling in the network buffers macroscopic phase stability against stochastic perturbations, unlike Section 2.2, where conduction delays cause bifurcations and oscillatory dissonance.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{{build/efigs/_Figure 7_/lyapunov_rich_vs_periph_noise_K50}.png}
+    \caption{Largest finite-time Lyapunov estimate across a range of $\sigma_tot$ values from 0 to 15 for $K = 50$, $v = 1 m/s$, $\gamma = 5$, $T = 50$ s.}
+    \label{fig:seven}
+\end{figure}
+
+
+\subsection{Noise with Delays}
+\begin{figure}[htbp]
+    \centering
+    % Row 1: Both wide order-parameter plots
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{results/figures/synchronization_heatmap_vmax_0.1_lowk}.png}
+        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{tot}$ and conduction velocity $v$, for a critical coupling constant $\lambda = 0.03$. The delay parameter is held at $\gamma =5$. }
+        \label{fig:lowhm}
+        \end{subfigure}
+    \hfill
+     \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{results/figures/lyapunov_vs_velocity_lowk}.png}
+        \caption{Lyapunov exponent as a function of conduction velocity for $\sigma_{tot} \in \{0, 1, 2, 4, 8\}$, for a low coupling constant $\lambda = 0.03$. }
+        \label{fig:lowly}
+     \end{subfigure}
+
+    \vspace{0.75em}
+
+    % Row 2: Log-Log and shorter Poincaré plot, centered in equal 0.48\textwidth columns
+     \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{{results/figures/synchronization_heatmap_vmax_0.4}.png}
+        \caption{Heatmap showing the synchronization parameter $R(t)$ as a function of the total noise $\sigma_{tot}$ and conduction velocity $v$, for a high coupling constant $\lambda = 1$. The delay parameter is held at $\gamma =5$.}
+        \label{fig:highhm}
+      \end{subfigure}
+    \hfill
+        \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth, height=6.5cm, keepaspectratio]{{results/figures/lyapunov_vs_velocity_highk}.png}
+        \caption{Lyapunov exponent as a function of conduction velocity $\sigma_{tot} \in \{0, 1, 2, 4, 8\}$, for a high coupling constant $\lambda = 1$.  }
+        \label{fig:highly}
+        \end{subfigure}
+
+    \caption{Synchronization parameter $R(t)$ as a function of $\sigma_{tot}$ and $v$, and Lyapunov exponents as a function of $v$} for a low (critical) coupling constant $\lambda = 0.03$ and a high coupling constant $\lambda=1$, $T=100$, $\gamma=5$. 
+    \label{fig:noise-delay}
+    \end{figure}
+
+To investigate the effects of a combination of stochastic noise and time delays in the coupled oscillator model, we vary $\sigma_{tot}$ and the conduction velocity $v$. For a nonzero $\sigma_{tot}$, we use three seeds to initialize the stochastic component, such that the Lyapunov plots are shaded to indicate the mean and standard deviation of the result. Figure \ref{fig: noise-delay} shows that for a low value of the coupling constant, $\lambda=0.03$ in this case, that the synchronization values remain fairly low for any given conduction velocity. However, as the time delay decreases such that $v$ increases, $R(t)$ increases. At the same time, in averaging the Lyapunov exponent over the five values of $\sigma_{tot}$ in figure \ref{fig:lowly}, there is higher variability in the level of chaos. For a higher coupling constant $\lambda =1$, the synchronization parameter $R(t)$ is higher for any combination of $\sigma_{tot}$ and conduction velocity $v$ as expected. The Lyapunov exponent remains greater than 0 but the plot indicates that for a large enough $v$, that the system would become stable. Interestingly, across the three trials per value of $\sigma_{tot}$, the standard deviation is much lower; thus, the coupling constant does some work to counteract the randomness coming from the noise and time delay. 
+
+
 
 
 
